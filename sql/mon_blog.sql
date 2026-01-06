@@ -89,13 +89,13 @@ ALTER TABLE `t_commentaire`
 -- AUTO_INCREMENT pour la table `t_billet`
 --
 ALTER TABLE `t_billet`
-  MODIFY `BIL_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `BIL_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `t_commentaire`
 --
 ALTER TABLE `t_commentaire`
-  MODIFY `COM_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `COM_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- Contraintes pour les tables déchargées
@@ -111,6 +111,7 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
 CREATE TABLE articles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titre VARCHAR(255) NOT NULL,
@@ -141,4 +142,68 @@ INSERT INTO articles (titre, contenu, categorie, auteur, date_publication) VALUE
     'Voyage',
     'Youssef El Idrissi',
     '2025-02-10'
+),
+(
+    'L''art du Zellige : Une géométrie sacrée',
+    'Le Zellige est bien plus qu''une simple décoration. C''est un art ancestral marocain qui utilise la géométrie pour exprimer l''infini et l''harmonie. Chaque pièce est taillée à la main par des maîtres artisans (Maâlems) et assemblée pour former des motifs complexes ornant les palais, les fontaines et les mosquées.',
+    'Art & Architecture',
+    'Karim Tazi',
+    '2025-02-20'
+),
+(
+    'Essaouira : La cité du vent et des artistes',
+    'Anciennement Mogador, Essaouira fascine par ses remparts, son port de pêche animé et sa médina classée au patrimoine mondial de l''UNESCO. Ville de musique Gnaoua et de kitesurf, elle offre une atmosphère bohème unique où le bleu des barques répond à celui de l''océan.',
+    'Voyage',
+    'Leila Amrani',
+    '2025-03-05'
+),
+(
+    'Le rituel du Hammam : Bien-être et tradition',
+    'Le hammam est un pilier de la vie sociale marocaine. Ce bain de vapeur traditionnel n''est pas seulement un lieu de purification du corps avec le savon noir et le gant de kessa, mais aussi un espace de détente et de convivialité ancré dans les habitudes hebdomadaires.',
+    'Lifestyle',
+    'Noura Bennis',
+    '2025-03-15'
 );
+
+--
+-- Synchronisation avec la table `t_billet` (Legacy support)
+--
+
+INSERT INTO `t_billet` (`BIL_ID`, `BIL_DATE`, `BIL_TITRE`, `BIL_CONTENU`) VALUES
+(3, '2025-02-20 10:00:00', 'L''art du Zellige : Une géométrie sacrée', 'Le Zellige est bien plus qu''une simple décoration. C''est un art ancestral marocain qui utilise la géométrie pour exprimer l''infini et l''harmonie.'),
+(4, '2025-03-05 14:30:00', 'Essaouira : La cité du vent et des artistes', 'Anciennement Mogador, Essaouira fascine par ses remparts, son port de pêche animé et sa médina classée au patrimoine mondial de l''UNESCO.'),
+(5, '2025-03-15 16:00:00', 'Le rituel du Hammam : Bien-être et tradition', 'Le hammam est un pilier de la vie sociale marocaine. Ce bain de vapeur traditionnel n''est pas seulement un lieu de purification du corps.');
+
+--
+-- Nouveaux commentaires pour la table `t_commentaire`
+--
+
+INSERT INTO `t_commentaire` (`COM_DATE`, `COM_AUTEUR`, `COM_CONTENU`, `BIL_ID`) VALUES
+('2025-02-21 09:15:00', 'Sophie Martin', 'Magnifique article, j''adore les motifs de zellige !', 3),
+('2025-02-22 18:45:00', 'Ahmed K.', 'Un vrai travail de patience, respect aux artisans.', 3),
+('2025-03-06 11:20:00', 'Marc D.', 'Essaouira est ma ville préférée au Maroc, quelle ambiance !', 4),
+('2025-03-16 10:00:00', 'Fatima Z.', 'Rien de tel qu''un bon hammam pour se ressourcer.', 5);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `commentaires` (Modern table for CommentaireModel)
+--
+
+CREATE TABLE `commentaires` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `article_id` int(11) NOT NULL,
+  `type` enum('article','billet') NOT NULL DEFAULT 'billet',
+  `auteur` varchar(100) NOT NULL,
+  `contenu` text NOT NULL,
+  `date_publication` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `article_id` (`article_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Migration des données de `t_commentaire` vers `commentaires`
+--
+
+INSERT INTO `commentaires` (`article_id`, `type`, `auteur`, `contenu`, `date_publication`) 
+SELECT `BIL_ID`, 'billet', `COM_AUTEUR`, `COM_CONTENU`, `COM_DATE` FROM `t_commentaire`;

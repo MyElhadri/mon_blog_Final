@@ -1,59 +1,86 @@
 <?php
 
-// Récupère l'action demandée
+/**
+ * Front Controller - Point d'entrée unique de l'application
+ * Responsabilité : Router les requêtes vers les bons contrôleurs
+ */
 
 try {
-$action = $_GET['action'] ?? 'accueil';
- require "controllers/ArticlesController.php";
- require "controllers/Blog_Controller.php";
+    // Récupération de l'action depuis l'URL (par défaut : 'accueil')
+    $action = $_GET['action'] ?? 'accueil';
 
-switch ($action) {
+    // Routage : associer chaque action à un contrôleur et une méthode
+    switch ($action) {
+        case 'accueil':
+            // Page d'accueil (vue statique)
+            require "views/vueAccueil.php";
+            break;
 
-    case 'accueil':
-        require "views/vueAccueil.php";
-        break;
+        case 'blog':
+            // Liste des billets de blog
+            require_once "controllers/Blog_Controller.php";
+            $controller = new BlogController();
+            $controller->index();
+            break;
 
-    case 'blog':
-        Billets();
-        break;
+        case 'billetDetail':
+            // Détail d'un billet de blog
+            require_once "controllers/Blog_Controller.php";
+            $controller = new BlogController();
+            $controller->show();
+            break;
 
-    case 'article':
-          articles();
-        break;
+        case 'article':
+            // Liste des articles
+            require_once "controllers/ArticlesController.php";
+            $controller = new ArticlesController();
+            $controller->index();
+            break;
 
-    case 'articleDetail':
-          articleDetail();
-        break;
+        case 'articleDetail':
+            // Détail d'un article spécifique
+            require_once "controllers/ArticlesController.php";
+            $controller = new ArticlesController();
+            $controller->show();
+            break;
 
+        case 'auteur':
+            // Page auteur (vue statique)
+            require "views/vueAuteur.php";
+            break;
 
-    case 'auteur':
-        require "views/vueAuteur.php";   // un article du blog
-        break;
+        case 'about':
+            // Page à propos (vue statique)
+            require "views/vueAbout.php";
+            break;
 
-    case 'about':
-        require "views/vueAbout.php";
-        break;
+        case 'team':
+            // Page équipe (vue statique)
+            require "views/vueTeam.php";
+            break;
 
-    case 'team':
-        require "views/vueTeam.php";
-        break;
+        case 'contact':
+            // Page contact (vue statique)
+            require "views/vueContact.php";
+            break;
 
-    case 'contact':
-        require "vueContact.php";
-        break;
+        case 'addComment':
+            // Ajouter un commentaire
+            require_once "controllers/CommentaireController.php";
+            $controller = new CommentaireController();
+            $controller->store();
+            break;
 
-    default:
-        throw new Exception ('Page Not Found Abdelhamid Samma'); // CHi mochkil mn ghir base de donné
-        break;    
+        default:
+            // Action inconnue → erreur 404
+            throw new Exception('Page introuvable');
     }
 
 } catch (Exception $e) {
-
-    // On récupère le message d’erreur
+    // Gestion globale des erreurs
     $messageErreur = $e->getMessage();
-
-    // Et on affiche une vue d’erreur propre
     require "views/vueError.php";
 }
+
 
 

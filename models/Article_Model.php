@@ -2,23 +2,65 @@
 require_once "Database.php";
 
 /**
- * Récupère tous les articles
+ * Classe ArticleModel - Gestion des articles
+ * Responsabilité : Interaction avec la table "articles" de la base de données
  */
-function getArticles() {
-    $db = Database::getInstance();
+class ArticleModel
+{
+    // Propriété pour stocker la connexion PDO
+    private $pdo;
 
-    $stmt = $db->query("SELECT * FROM articles ORDER BY date_publication DESC");
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+    /**
+     * Constructeur : initialise la connexion à la base de données
+     */
+    public function __construct()
+    {
+        $db = Database::getInstance();
+        $this->pdo = $db->getPdo();
+    }
 
-/**
- * Récupère un article par son ID
- */
-function getArticleById($id) {
-    $db = Database::getInstance();
+    /**
+     * Récupère tous les articles, triés par date de publication décroissante
+     * @return array Tableau associatif contenant tous les articles
+     */
+    public function getAll()
+    {
+        $stmt = $this->pdo->query("SELECT * FROM articles ORDER BY date_publication DESC");
+        return $stmt->fetchAll();
+    }
 
-    $stmt = $db->prepare("SELECT * FROM articles WHERE id = ?");
-    $stmt->execute([$id]);
+    /**
+     * Récupère un article spécifique par son ID
+     * @param int $id L'identifiant de l'article
+     * @return array|false Tableau associatif de l'article ou false si non trouvé
+     */
+    public function getById($id)
+    {
+        $stmt = $this->pdo->prepare("SELECT * FROM articles WHERE id = ?");
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
 
-    return $stmt->fetch(PDO::FETCH_ASSOC);  // Un seul article → fetch()
+    /**
+     * Compte le nombre total d'articles
+     * @return int Nombre total d'articles
+     */
+    public function count()
+    {
+        $stmt = $this->pdo->query("SELECT COUNT(*) as total FROM articles");
+        $result = $stmt->fetch();
+        return (int) $result['total'];
+    }
+
+    /**
+     * Récupère les articles par catégorie
+     * @param string $categorie Nom de la catégorie
+     * @return array Tableau des articles de cette catégorie
+     */
+    public function getByCategory($categorie)
+    {
+        $stmt = $this->pdo->prepare("SELECT * FROM articles WHERE categorie = ? ORDER BY date_publication DESC");
+        $stmt->execute([$categorie]);
+        return $stmt->fetchAll();
+    }
 }
